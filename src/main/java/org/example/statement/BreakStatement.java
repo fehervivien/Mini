@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.exception.BreakException;
 
 /*
@@ -18,5 +19,9 @@ public class BreakStatement implements Statement {
     @Override
     public void execute(Environment env) {
         throw new BreakException();
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

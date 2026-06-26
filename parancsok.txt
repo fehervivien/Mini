@@ -4,5 +4,5 @@ mvn clean install
 
 Futtatás:
 cd :~/Dokumentumok/Szakdolgozat/Mini
-java -jar target/Mini-1.0-SNAPSHOT.jar teszt.mini
+java -jar target/Mini-1.0-SNAPSHOT.jar
 

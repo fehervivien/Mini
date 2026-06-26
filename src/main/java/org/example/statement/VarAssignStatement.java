@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.expression.Expression;
 
 /*
@@ -12,6 +13,8 @@ import org.example.expression.Expression;
  * által kiszámolt tiszta értékeket a program memóriájával
  * (Environment).
  */
+
+
 public class VarAssignStatement implements Statement {
 
     private String varName;
@@ -32,5 +35,33 @@ public class VarAssignStatement implements Statement {
 
         // 2. A kiszámolt értéket eltárolja a környezetben.
         env.setVariable(varName, value);
+    }
+
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
+
+        org.example.core.MiniType exprType = expression.typeCheck(typeEnv);
+
+        org.example.core.MiniType existingType = null;
+        
+        try {
+            existingType = typeEnv.get(varName);
+        } catch (RuntimeException e) {
+            // Ha ide futunk be, az azt jelenti, hogy a változó még NEM létezik.
+            // (A get() metódus dobott hibát, amit itt szépen elnyelünk)
+        }
+
+        if (existingType != null) {
+
+            if (existingType != exprType && exprType != org.example.core.MiniType.UNKNOWN) {
+                throw new RuntimeException("Szemantikai hiba: A(z) '" + varName + 
+                    "' valtozo tipusa " + existingType + 
+                    ", nem adhatsz neki " + exprType + " erteket!");
+            }
+
+        } else {
+            typeEnv.define(varName, exprType);
+        }
     }
 }

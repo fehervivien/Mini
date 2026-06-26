@@ -1,6 +1,9 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
+
 import java.util.Scanner;
 
 /*
@@ -34,5 +37,10 @@ public class InputExpression implements Expression {
             // és visszatér az eredeti, nyers szöveggel.
             return inputStr;
         }
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        return MiniType.UNKNOWN; 
     }
 }

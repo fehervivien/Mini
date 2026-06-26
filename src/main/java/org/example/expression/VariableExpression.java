@@ -1,6 +1,8 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
 
 /*
  * A VariableExpression (Változó Kifejezés) osztály
@@ -19,5 +21,11 @@ public class VariableExpression implements Expression {
     @Override
     public Object evaluate(Environment env) {
         return env.getVariable(name);
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        // A fordító kikeresi, hogy milyen típusú ez a változó
+        return typeEnv.get(name); 
     }
 }

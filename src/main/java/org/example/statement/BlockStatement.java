@@ -1,6 +1,8 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
+
 import java.util.List;
 
 /*
@@ -28,5 +30,9 @@ public class BlockStatement implements Statement {
         for (Statement statement : statements) {
             statement.execute(env);
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

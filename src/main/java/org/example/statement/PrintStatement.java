@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.expression.Expression;
 
 /*
@@ -34,5 +35,9 @@ public class PrintStatement implements Statement {
         } else {
             System.out.println(value != null ? value.toString() : "null");
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

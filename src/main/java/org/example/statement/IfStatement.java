@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.expression.Expression;
 import java.util.List;
 
@@ -54,5 +55,9 @@ public class IfStatement implements Statement {
                 }
             }
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

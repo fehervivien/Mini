@@ -1,6 +1,8 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
 
 /*
  * A StringExpression osztály a szövegeket
@@ -23,5 +25,10 @@ public class StringExpression implements Expression {
     public Object evaluate(Environment env) {
         // Egy string literál futásidejű értéke önmaga
         return value;
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        return MiniType.STRING;
     }
 }

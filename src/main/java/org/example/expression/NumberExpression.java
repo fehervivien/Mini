@@ -1,6 +1,8 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
 
 /*
  * A NumberExpression osztály a számokat
@@ -18,5 +20,10 @@ public class NumberExpression implements Expression {
     @Override
     public Object evaluate(Environment env) {
         return value;
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        return MiniType.NUMBER;
     }
 }

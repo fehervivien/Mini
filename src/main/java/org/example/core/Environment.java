@@ -53,4 +53,9 @@ public class Environment {
 
         return false;
     }
+
+    // Ez a metódus új változó definiálására szolgál.
+    public void define(String name, Object value) {
+        variables.put(name, value);
+    }
 }

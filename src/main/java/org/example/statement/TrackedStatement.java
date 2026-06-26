@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.exception.MiniException;
 import org.example.exception.ReturnException;
 
@@ -24,6 +25,9 @@ public class TrackedStatement implements Statement {
         this.lineNumber = lineNumber;
     }
 
+    public Statement getStatement() {
+        return this.originalStatement;
+    }
 
     @Override
     public void execute(Environment env) {
@@ -38,5 +42,9 @@ public class TrackedStatement implements Statement {
             // 3. Valódi hibák elkapása és kontextualizálása
             throw new MiniException("Futasi hiba a(z) " + lineNumber + ". sorban -> " + e.getMessage());
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

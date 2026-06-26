@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.exception.BreakException;
 import org.example.expression.Expression;
 import java.util.Map;
@@ -51,5 +52,9 @@ public class SwitchStatement implements Statement {
         } catch (BreakException e) {
             // A kiadott 'break' utasítás ide irányítja a vezérlést.
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

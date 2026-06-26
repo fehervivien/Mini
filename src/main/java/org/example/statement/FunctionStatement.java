@@ -1,6 +1,8 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
+
 import java.util.List;
 
 /*
@@ -25,6 +27,9 @@ public class FunctionStatement implements Statement {
         this.body = body;
     }
 
+    public String getName() {
+        return this.name;
+    }
 
     @Override
     public void execute(Environment env) {
@@ -36,4 +41,8 @@ public class FunctionStatement implements Statement {
     // GETTEREK (A CallExpression számára)
     public List<String> getParameters() { return parameters; }
     public List<Statement> getBody() { return body; }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
+    }
 }

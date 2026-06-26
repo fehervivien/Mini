@@ -1,6 +1,8 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
 import org.example.exception.MiniException;
 
 /*
@@ -62,5 +64,20 @@ public class BinaryExpression implements Expression {
             default:
                 throw new MiniException("Ismeretlen operator: " + operator);
         }
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        // 1. Kikérdezi a bal és jobb oldal típusát
+        MiniType leftType = left.typeCheck(typeEnv);
+        MiniType rightType = right.typeCheck(typeEnv);
+
+        // 2. Ha bármelyik nem szám, hibát dob még a futás előtt
+        if (leftType != MiniType.NUMBER || rightType != MiniType.NUMBER) {
+            throw new RuntimeException("Szemantikai hiba: Matematikai muveletet csak szamokkal lehet vegezni!");
+        }
+
+        // 3. Eredménye szám lesz
+        return MiniType.NUMBER;
     }
 }

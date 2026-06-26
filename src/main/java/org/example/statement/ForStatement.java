@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.expression.Expression;
 import java.util.List;
 
@@ -62,5 +63,9 @@ public class ForStatement implements Statement {
             // 4. Léptetés
             step.execute(env);
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

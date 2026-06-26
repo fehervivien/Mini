@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.expression.Expression;
 import org.example.exception.MiniException; // ÚJ: Saját hibaosztály beemelése
 import java.util.List;
@@ -57,5 +58,9 @@ public class WhileStatement implements Statement {
                 break;
             }
         }
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }

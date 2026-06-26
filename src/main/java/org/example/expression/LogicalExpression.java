@@ -1,6 +1,8 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
 
 /**
  * A LogicalExpression (Logikai Kifejezés) osztály
@@ -56,5 +58,10 @@ public class LogicalExpression implements Expression {
         }
 
         return obj != null;
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        return MiniType.UNKNOWN; 
     }
 }

@@ -19,72 +19,19 @@ import java.util.regex.Pattern;
  * A megvalósítás egy "Recursive Descent Parser" (Rekurzív leszálló elemző).
  */
 
+
 public class Parser {
 
-    // 1. RÉSZ: KIFEJEZÉS ELEMZŐ (EXPRESSION PARSER)
+    // 1. rész: Kifejezés elemző (Expression Parser)
     private List<String> tokens;
     private int currentTokenIndex;
-
     private boolean inMultiLineComment = false;
+    
 
-
-    private List<String> tokenizeExpression(String exprStr) {
-        List<String> tokens = new ArrayList<>();
-        StringBuilder currentToken = new StringBuilder();
-        boolean inString = false;
-
-        String ops = "==|!=|<=|>=|&&|\\|\\||[<>+\\-*/()=,]";
-        Pattern opPattern = Pattern.compile("^(" + ops + ")");
-
-        for (int i = 0; i < exprStr.length(); i++) {
-            char c = exprStr.charAt(i);
-
-            // Szöveges literálok ("idézőjeles részek")
-            // egyben tartása
-            if (inString) {
-                if (c == '"') {
-                    currentToken.append(c);
-                    tokens.add(currentToken.toString());
-                    currentToken.setLength(0);
-                    inString = false;
-                } else {
-                    currentToken.append(c);
-                }
-            } else {
-                if (c == '"') {
-                    inString = true;
-                    currentToken.append(c);
-                } else if (Character.isWhitespace(c)) {
-                    // Szóközök mentén darabolja
-                    if (currentToken.length() > 0) {
-                        tokens.add(currentToken.toString());
-                        currentToken.setLength(0);
-                    }
-                } else {
-                    // Operátorok leválasztása a szavakról
-                    Matcher matcher = opPattern.matcher(exprStr.substring(i));
-                    if (matcher.find()) {
-                        if (currentToken.length() > 0) {
-                            tokens.add(currentToken.toString());
-                            currentToken.setLength(0);
-                        }
-                        String op = matcher.group(1);
-                        tokens.add(op);
-                        i += op.length() - 1;
-                    } else {
-                        currentToken.append(c);
-                    }
-                }
-            }
-        }
-        if (currentToken.length() > 0) {
-            tokens.add(currentToken.toString());
-        }
-        return tokens;
-    }
 
     private Expression parseExpression(String exprStr) {
-        this.tokens = tokenizeExpression(exprStr);
+        Lexer lexer = new Lexer();
+        this.tokens = lexer.tokenize(exprStr);
         this.currentTokenIndex = 0;
         return parseLogicalOr();
     }
@@ -203,6 +150,15 @@ public class Parser {
         } else if (token.equals("input")) {
             return new InputExpression();
 
+        // A 'new' kulcsszó felismerése
+        } else if (token.equals("new")) {
+            String className = tokens.get(currentTokenIndex);
+            currentTokenIndex++;
+            if (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals("(")) {
+                currentTokenIndex += 2; 
+            }
+            return new NewExpression(className);
+
           // Szöveges (String) literál felismerése
         } else if (token.startsWith("\"") && token.endsWith("\"")) {
             String strValue = token.substring(1, token.length() - 1);
@@ -212,9 +168,41 @@ public class Parser {
         } else if (isNumeric(token)) {
             return new NumberExpression(Double.parseDouble(token));
 
+
         } else {
             String name = token;
 
+            // 1. Objektum mező vagy metódus (pl. auto.szin)
+            if (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals(".")) {
+                currentTokenIndex++;
+                String propertyName = tokens.get(currentTokenIndex);
+                currentTokenIndex++;
+                
+                if (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals("(")) {
+                    currentTokenIndex++;
+                    
+                    List<Expression> args = new ArrayList<>();
+                    if (!tokens.get(currentTokenIndex).equals(")")) {
+                        args.add(parseLogicalOr());
+                        while (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals(",")) {
+                            currentTokenIndex++;
+                            args.add(parseLogicalOr());
+                        }
+                    }
+                    
+                    if (currentTokenIndex >= tokens.size() || !tokens.get(currentTokenIndex).equals(")")) {
+                        throw new RuntimeException("Szintaktikai hiba: Hianyzik a ')' a metodushivas utan!");
+                    }
+                    currentTokenIndex++; 
+
+                    return new MethodCallExpression(name, propertyName, args);
+                }
+
+                return new GetExpression(name, propertyName);
+            }
+
+
+            // 2. Sima (globális) függvényhívás (pl. time() vagy print(x))
             if (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals("(")) {
                 currentTokenIndex++;
 
@@ -239,14 +227,13 @@ public class Parser {
         }
     }
 
-    // Segédfüggvény: Eldönti egy stringről, hogy valós szám-e
     private static boolean isNumeric(String str) {
         if (str == null) return false;
         try { Double.parseDouble(str); return true; }
         catch (NumberFormatException e) { return false; }
     }
 
-    // 2. RÉSZ: PARANCS ELEMZŐ (STATEMENT PARSER)
+    // 2. rész: Parancs elemző (Statement Parser)
     private List<String> lines;
     private int currentLineIndex;
 
@@ -278,10 +265,8 @@ public class Parser {
                     }
                 }
             }
-            // Tovább lép a következő sorra
             currentLineIndex++;
 
-            // Üres sorok átugrása
             if (line.isEmpty()) {
                 continue;
             }
@@ -305,8 +290,39 @@ public class Parser {
             }
             else if (line.startsWith("switch")) {
                 stmt = parseSwitchStatement(line);
-            }
-            else {
+            } 
+            else if (line.startsWith("class ")) {
+                String className = line.replace("class ", "").replace("{", "").replace("}", "").trim();
+                
+                java.util.Map<String, org.example.statement.FunctionStatement> methods = new java.util.HashMap<>();
+
+                if (line.contains("{") && !line.contains("}")) {
+                    
+                    List<Statement> classBody = parseStatementBlock("}");
+                    
+                for (Statement s : classBody) {
+                    
+                    Statement actualStmt = s;
+                    
+                    if (actualStmt.getClass().getSimpleName().equals("TrackedStatement")) {
+                        actualStmt = ((TrackedStatement) actualStmt).getStatement(); 
+                    }
+
+                    if (actualStmt instanceof org.example.statement.FunctionStatement) {
+                        org.example.statement.FunctionStatement fs = (org.example.statement.FunctionStatement) actualStmt;
+                        methods.put(fs.getName(), fs);
+                    } else {
+                        String talaltTipus = (actualStmt == null) ? "null" : actualStmt.getClass().getSimpleName();
+                        throw new RuntimeException("Hiba az osztalyban: '" + className + 
+                            "'. Vart tipus: FunctionStatement, de ezt kaptam: " + talaltTipus);
+                    }
+                }
+                    currentLineIndex++;
+                }
+                
+                stmt = new ClassStatement(className, methods);
+            
+            } else {
                 stmt = parseSimpleStatement(line);
             }
 
@@ -448,10 +464,27 @@ public class Parser {
                 return new VarAssignStatement(varName, parseExpression(exprStr));
             }
             else if (parts[1].equals("=")) {
+                // Ez lehet "x" vagy "auto.szin"
                 String varName = parts[0];
                 String exprStr = String.join(" ", Arrays.copyOfRange(parts, 2, parts.length));
-                return new VarAssignStatement(varName, parseExpression(exprStr));
+                
+                // Ha a névben van pont, akkor az egy objektum mezője 
+                // (SetStatement)
+                if (varName.contains(".")) {
+                    String[] objProp = varName.split("\\.");
+                    String objectName = objProp[0];
+                    String propertyName = objProp[1];
+                    return new SetStatement(objectName, propertyName, parseExpression(exprStr));
+                } 
+                else {
+                    return new VarAssignStatement(varName, parseExpression(exprStr));
+                }
             }
+        }
+
+        // 5. Önálló metódus- vagy függvényhívások
+        if (line.contains("(") && line.endsWith(")")) {
+            return new ExpressionStatement(parseExpression(line));
         }
 
         throw new RuntimeException("Szintaktikai hiba: Ismeretlen parancs '" + line + "'");

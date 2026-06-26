@@ -1,6 +1,8 @@
 package org.example.expression;
 
 import org.example.core.Environment;
+import org.example.core.MiniType;
+import org.example.core.TypeEnvironment;
 
 /*
  * A ComparisonExpression (Összehasonlító Kifejezés)
@@ -74,5 +76,10 @@ public class ComparisonExpression implements Expression {
 
         // Visszatérési érték
         return result ? 1.0 : 0.0;
+    }
+
+    @Override
+    public MiniType typeCheck(TypeEnvironment typeEnv) {
+        return MiniType.UNKNOWN; 
     }
 }

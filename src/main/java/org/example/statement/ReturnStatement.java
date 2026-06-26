@@ -1,6 +1,7 @@
 package org.example.statement;
 
 import org.example.core.Environment;
+import org.example.core.TypeEnvironment;
 import org.example.exception.ReturnException;
 import org.example.expression.Expression;
 
@@ -27,5 +28,9 @@ public class ReturnStatement implements Statement {
 
         // 2. A Kivétel eldobása
         throw new ReturnException(val);
+    }
+
+    @Override
+    public void typeCheck(TypeEnvironment typeEnv) {
     }
 }
