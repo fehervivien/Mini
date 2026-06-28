@@ -167,7 +167,31 @@ public class Parser {
           // Szám felismerése
         } else if (isNumeric(token)) {
             return new NumberExpression(Double.parseDouble(token));
+            
+        // Null felismerése    
+        } else if (token.equals("null")) {
+            return new NullExpression();
 
+        // Tömb jel felismerése
+        } else if (token.equals("[")) {
+            List<Expression> elements = new ArrayList<>();
+            
+            if (currentTokenIndex < tokens.size() && !tokens.get(currentTokenIndex).equals("]")) {
+
+                elements.add(parseLogicalOr());
+                
+                while (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals(",")) {
+                    currentTokenIndex++;
+                    elements.add(parseLogicalOr());
+                }
+            }
+            
+            if (currentTokenIndex >= tokens.size() || !tokens.get(currentTokenIndex).equals("]")) {
+                throw new RuntimeException("Szintaktikai hiba: Hianyzik a lezaro ']' a tombnel!");
+            }
+            currentTokenIndex++;
+            
+            return new ArrayExpression(elements);
 
         } else {
             String name = token;
@@ -221,6 +245,20 @@ public class Parser {
                 }
                 currentTokenIndex++;
                 return new CallExpression(name, args);
+            }
+
+            // 3. Tömb indexelés lekérdezése (pl. szamok[0])
+            if (currentTokenIndex < tokens.size() && tokens.get(currentTokenIndex).equals("[")) {
+                currentTokenIndex++; // '[' átugrása
+                
+                Expression indexExpr = parseLogicalOr(); 
+                
+                if (currentTokenIndex >= tokens.size() || !tokens.get(currentTokenIndex).equals("]")) {
+                    throw new RuntimeException("Szintaktikai hiba: Hianyzik a lezaro ']' az indexelesnel!");
+                }
+                currentTokenIndex++;
+                
+                return new IndexExpression(new VariableExpression(name), indexExpr);
             }
 
             return new VariableExpression(name);
@@ -453,6 +491,17 @@ public class Parser {
             }
             return new ReturnStatement(parseExpression(exprStr)); // pl. "return x"
         }
+
+        java.util.regex.Matcher arrayAssignMatcher = java.util.regex.Pattern.compile("^([a-zA-Z_][a-zA-Z0-9_]*)\\[(.*?)\\]\\s*=\\s*(.*)$").matcher(line);
+        
+        if (arrayAssignMatcher.matches()) {
+            String arrayName = arrayAssignMatcher.group(1);
+            String indexStr = arrayAssignMatcher.group(2);
+            String exprStr = arrayAssignMatcher.group(3);
+            
+            return new IndexAssignStatement(arrayName, parseExpression(indexStr), parseExpression(exprStr));
+        }
+
 
         // 4. Változó értékadások
         String[] parts = line.split("\\s+");

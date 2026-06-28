@@ -14,6 +14,8 @@ import org.example.core.TypeEnvironment;
  * reprezentációjába (1.0 = Igaz, 0.0 = Hamis)
  * csomagolva adja vissza.
  */
+
+
 public class ComparisonExpression implements Expression {
 
     private Expression left;
@@ -79,7 +81,15 @@ public class ComparisonExpression implements Expression {
     }
 
     @Override
-    public MiniType typeCheck(TypeEnvironment typeEnv) {
-        return MiniType.UNKNOWN; 
+    public org.example.core.MiniType typeCheck(org.example.core.TypeEnvironment typeEnv) {
+
+        org.example.core.MiniType leftType = left.typeCheck(typeEnv);
+        org.example.core.MiniType rightType = right.typeCheck(typeEnv);
+
+        if (leftType != rightType && leftType != org.example.core.MiniType.UNKNOWN && rightType != org.example.core.MiniType.UNKNOWN) {
+            throw new RuntimeException("Szemantikai hiba: Tipus-elteres! Nem hasonlithatsz ossze egy " + leftType + "-t egy " + rightType + "-val!");
+        }
+
+        return org.example.core.MiniType.BOOLEAN;
     }
 }

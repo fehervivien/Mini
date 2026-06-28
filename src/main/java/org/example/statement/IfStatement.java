@@ -58,6 +58,26 @@ public class IfStatement implements Statement {
     }
 
     @Override
-    public void typeCheck(TypeEnvironment typeEnv) {
+    public void typeCheck(org.example.core.TypeEnvironment typeEnv) {
+        
+        org.example.core.MiniType conditionType = condition.typeCheck(typeEnv);
+        
+        if (conditionType != org.example.core.MiniType.BOOLEAN && conditionType != org.example.core.MiniType.UNKNOWN) {
+            throw new RuntimeException("Szemantikai hiba: Az 'if' feltetele csak BOOLEAN (logikai igazolas) lehet, de ezt kaptam: " + conditionType);
+        }
+
+        if (thenBlock != null) {
+            org.example.core.TypeEnvironment innerEnv = new org.example.core.TypeEnvironment(typeEnv);
+            for (Statement stmt : thenBlock) {
+                stmt.typeCheck(innerEnv);
+            }
+        }
+
+        if (elseBlock != null) {
+            org.example.core.TypeEnvironment elseEnv = new org.example.core.TypeEnvironment(typeEnv);
+            for (Statement stmt : elseBlock) {
+                stmt.typeCheck(elseEnv);
+            }
+        }
     }
 }

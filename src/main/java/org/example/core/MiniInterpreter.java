@@ -17,7 +17,6 @@ import java.nio.file.Paths;
 public class MiniInterpreter {
 
 
-    // ÚJ PARAMÉTER: compilerEnv
     public void interpret(String sourceCode, Environment environment, TypeEnvironment compilerEnv) {
         try {
             Parser parser = new Parser();

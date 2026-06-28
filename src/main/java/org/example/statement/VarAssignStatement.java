@@ -42,19 +42,31 @@ public class VarAssignStatement implements Statement {
     public void typeCheck(TypeEnvironment typeEnv) {
 
         org.example.core.MiniType exprType = expression.typeCheck(typeEnv);
-
         org.example.core.MiniType existingType = null;
         
         try {
             existingType = typeEnv.get(varName);
         } catch (RuntimeException e) {
-            // Ha ide futunk be, az azt jelenti, hogy a változó még NEM létezik.
-            // (A get() metódus dobott hibát, amit itt szépen elnyelünk)
         }
 
         if (existingType != null) {
+                        
+            if (existingType == org.example.core.MiniType.NULL && exprType != org.example.core.MiniType.NULL) {
+                typeEnv.define(varName, exprType); 
+            }
 
-            if (existingType != exprType && exprType != org.example.core.MiniType.UNKNOWN) {
+            if (expression instanceof org.example.expression.NewExpression) {
+                String objClass = ((org.example.expression.NewExpression) expression).getClassName();
+                typeEnv.defineObjectVariable(varName, objClass);
+            }
+            
+            else if (existingType != org.example.core.MiniType.NULL && exprType == org.example.core.MiniType.NULL) {
+                throw new RuntimeException("Null-Safety Hiba: A(z) '" + varName + 
+                    "' egy garantaltan " + existingType + 
+                    " tipusu valtozo, nem ronthatod el 'null' ertekkel!");
+            }
+            
+            else if (existingType != exprType && exprType != org.example.core.MiniType.UNKNOWN) {
                 throw new RuntimeException("Szemantikai hiba: A(z) '" + varName + 
                     "' valtozo tipusa " + existingType + 
                     ", nem adhatsz neki " + exprType + " erteket!");

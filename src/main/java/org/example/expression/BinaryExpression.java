@@ -13,6 +13,8 @@ import org.example.exception.MiniException;
  * és az operátorok polimorfikus viselkedéséért
  * (pl. a '+' jel matematikát és szövegösszefűzést is végezhet).
  */
+
+
 public class BinaryExpression implements Expression {
 
     private Expression left;
@@ -67,17 +69,15 @@ public class BinaryExpression implements Expression {
     }
 
     @Override
-    public MiniType typeCheck(TypeEnvironment typeEnv) {
-        // 1. Kikérdezi a bal és jobb oldal típusát
-        MiniType leftType = left.typeCheck(typeEnv);
-        MiniType rightType = right.typeCheck(typeEnv);
+    public org.example.core.MiniType typeCheck(org.example.core.TypeEnvironment typeEnv) {
 
-        // 2. Ha bármelyik nem szám, hibát dob még a futás előtt
-        if (leftType != MiniType.NUMBER || rightType != MiniType.NUMBER) {
-            throw new RuntimeException("Szemantikai hiba: Matematikai muveletet csak szamokkal lehet vegezni!");
+        org.example.core.MiniType leftType = left.typeCheck(typeEnv);
+        org.example.core.MiniType rightType = right.typeCheck(typeEnv);
+
+        if (leftType != rightType && leftType != org.example.core.MiniType.UNKNOWN && rightType != org.example.core.MiniType.UNKNOWN) {
+            throw new RuntimeException("Szemantikai hiba: Tipus-elteres! Nem hasonlithatsz ossze egy " + leftType + "-t egy " + rightType + "-val!");
         }
 
-        // 3. Eredménye szám lesz
-        return MiniType.NUMBER;
+        return org.example.core.MiniType.BOOLEAN;
     }
 }

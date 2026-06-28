@@ -24,6 +24,15 @@ public class ClassStatement implements Statement {
     }
 
     @Override
-    public void typeCheck(TypeEnvironment typeEnv) {
+    public void typeCheck(org.example.core.TypeEnvironment typeEnv) {
+        
+        java.util.List<String> methodNames = new java.util.ArrayList<>(methods.keySet());
+        
+        typeEnv.defineClass(className, methodNames);
+        
+        for (org.example.statement.FunctionStatement method : methods.values()) {
+            org.example.core.TypeEnvironment methodEnv = new org.example.core.TypeEnvironment(typeEnv);
+            method.typeCheck(methodEnv);
+        }
     }
 }

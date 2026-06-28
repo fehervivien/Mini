@@ -34,5 +34,8 @@ public class BlockStatement implements Statement {
 
     @Override
     public void typeCheck(TypeEnvironment typeEnv) {
+        for (Statement stmt : statements) {
+            stmt.typeCheck(typeEnv);
+        }
     }
 }

@@ -11,5 +11,7 @@ public enum MiniType {
     BOOLEAN,   // Logikai igaz/hamis
     OBJECT,    // Osztálypéldányok
     VOID,      // Nincs visszatérési érték (pl. metódusok, amik csak csinálnak valamit)
-    UNKNOWN    // Olyan típus, amit fordítási időben (még) nem tudtunk kikövetkeztetni
+    UNKNOWN,    // Olyan típus, amit fordítási időben (még) nem tudtunk kikövetkeztetni
+    NULL,
+    ARRAY
 }

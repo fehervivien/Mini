@@ -66,6 +66,20 @@ public class ForStatement implements Statement {
     }
 
     @Override
-    public void typeCheck(TypeEnvironment typeEnv) {
+    public void typeCheck(org.example.core.TypeEnvironment typeEnv) {
+        
+        org.example.core.MiniType conditionType = condition.typeCheck(typeEnv);
+        
+        if (conditionType != org.example.core.MiniType.BOOLEAN && conditionType != org.example.core.MiniType.UNKNOWN) {
+            throw new RuntimeException("Szemantikai hiba: A 'while' ciklus feltetele csak BOOLEAN lehet, de ezt kaptam: " + conditionType);
+        }
+
+        if (body != null) {
+            org.example.core.TypeEnvironment loopEnv = new org.example.core.TypeEnvironment(typeEnv);
+
+            for (Statement stmt : body) {
+                stmt.typeCheck(loopEnv);
+            }
+        }
     }
 }

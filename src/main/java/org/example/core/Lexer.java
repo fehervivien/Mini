@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 public class Lexer {
 
-    private final String ops = "==|!=|<=|>=|&&|\\|\\||[<>+\\-*/()=,\\.]";
+    private final String ops = "==|!=|<=|>=|&&|\\|\\||[<>+\\-*/()=,\\.\\[\\]]";
     private final Pattern opPattern = Pattern.compile("^(" + ops + ")");
 
     public List<String> tokenize(String exprStr) {

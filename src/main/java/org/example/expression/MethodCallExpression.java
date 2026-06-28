@@ -60,7 +60,33 @@ public class MethodCallExpression implements Expression {
     }
 
     @Override
-    public MiniType typeCheck(TypeEnvironment typeEnv) {
-        return MiniType.UNKNOWN; 
+    public org.example.core.MiniType typeCheck(org.example.core.TypeEnvironment typeEnv) {
+        
+        // 1. Lekérdezi a változó alap típusát
+        org.example.core.MiniType varType = null;
+
+        try {
+            varType = typeEnv.get(objectName);
+        } catch (RuntimeException e) {
+            throw new RuntimeException("Szemantikai hiba: A(z) '" + objectName + "' valtozo nem letezik!");
+        }
+
+        // 2. Objektum-e egyáltalán?
+        if (varType != org.example.core.MiniType.OBJECT) {
+            throw new RuntimeException("Szemantikai hiba: A(z) '" + objectName + "' nem objektum, igy nincsenek metodusai!");
+        }
+
+        // 3. Lekérdezi a pontos osztálynevét a memóriából (pl. "Auto")
+        String className = typeEnv.getObjectVariableClass(objectName);
+        if (className == null) {
+            return org.example.core.MiniType.UNKNOWN;
+        }
+
+        // 4. Benne van-e az osztálytervben ez a metódus?
+        if (!typeEnv.hasMethod(className, methodName)) {
+            throw new RuntimeException("Szemantikai hiba: A(z) '" + className + "' osztalynak nincs '" + methodName + "' nevu metodusa!");
+        }
+
+        return org.example.core.MiniType.UNKNOWN;
     }
 }

@@ -19,6 +19,10 @@ public class NewExpression implements Expression {
         this.className = className;
     }
 
+    public String getClassName() {
+        return className;
+    }
+
     @Override
     public Object evaluate(Environment env) {
         Object classObj = env.getVariable(className);
@@ -31,7 +35,12 @@ public class NewExpression implements Expression {
     }
 
     @Override
-    public MiniType typeCheck(TypeEnvironment typeEnv) {
-        return MiniType.UNKNOWN; 
+    public org.example.core.MiniType typeCheck(org.example.core.TypeEnvironment typeEnv) {
+        
+        if (!typeEnv.isClassDefined(className)) {
+            throw new RuntimeException("Szemantikai hiba: Ismeretlen osztaly: '" + className + "'. Nem peldanyosithato!");
+        }
+        
+        return org.example.core.MiniType.OBJECT;
     }
 }

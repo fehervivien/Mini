@@ -46,5 +46,6 @@ public class TrackedStatement implements Statement {
 
     @Override
     public void typeCheck(TypeEnvironment typeEnv) {
+        this.originalStatement.typeCheck(typeEnv);
     }
 }
